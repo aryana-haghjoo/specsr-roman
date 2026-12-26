@@ -122,7 +122,7 @@ def test_grism_noise_matches_the_stated_variance_model():
     expected = np.sqrt((0.5 + GRISM_BKG) / t + (READ_NOISE / t) ** 2)
     assert err.mean() == pytest.approx(expected, rel=1e-4)
     # Unbiased: the noise adds nothing on average.
-    assert (noisy - scene).mean() == pytest.approx(0.0, abs=5 * err.mean() / 128)
+    assert (noisy - scene).mean() == pytest.approx(0.0, abs=float(5 * err.mean() / 128))
 
 
 def test_grism_noise_is_reproducible_and_seed_dependent():
