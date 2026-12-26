@@ -1,63 +1,33 @@
+<div align="center">
+
 # specsr-roman
 
 **Physics-informed super-resolution of Roman grism spectra.**
 
-[![arXiv](https://img.shields.io/badge/arXiv-2603.18357-b31b1b.svg?logo=arxiv)](https://arxiv.org/abs/2603.18357)
-[![ADS](https://img.shields.io/badge/NASA%20ADS-2603.18357-0b3d91?logo=nasa&logoColor=white)](https://ui.adsabs.harvard.edu/abs/arXiv:2603.18357)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22119689.svg)](https://doi.org/10.5281/zenodo.22119689)
-[![Zenodo downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F22119689&query=%24.stats.downloads&label=Zenodo%20downloads&color=1682d4)](https://doi.org/10.5281/zenodo.22119689)
-[![Zenodo views](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fzenodo.org%2Fapi%2Frecords%2F22119689&query=%24.stats.views&label=Zenodo%20views&color=1682d4)](https://doi.org/10.5281/zenodo.22119689)
-[![Software Heritage](https://archive.softwareheritage.org/badge/origin/https://github.com/aryana-haghjoo/specsr-roman/)](https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/aryana-haghjoo/specsr-roman)
-[![Cite this](https://img.shields.io/badge/cite-CITATION.cff-blueviolet)](https://github.com/aryana-haghjoo/specsr-roman/blob/main/CITATION.cff)
+[![arXiv](https://img.shields.io/badge/arXiv-2603.18357-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2603.18357)
+[![NASA ADS](https://img.shields.io/badge/ADS-2603.18357-b31b1b?logo=nasa&logoColor=white)](https://ui.adsabs.harvard.edu/abs/arXiv:2603.18357)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.22119689-b31b1b?logo=doi&logoColor=white)](https://doi.org/10.5281/zenodo.22119689)
+[![Cite](https://img.shields.io/badge/cite-CITATION.cff-b31b1b)](https://github.com/aryana-haghjoo/specsr-roman/blob/main/CITATION.cff) <br>
+[![PyPI](https://img.shields.io/pypi/v/specsr-roman?logo=pypi&logoColor=white&label=PyPI&color=2563a8)](https://pypi.org/project/specsr-roman/)
+[![Python](https://img.shields.io/pypi/pyversions/specsr-roman?logo=python&logoColor=white&label=Python&color=2563a8)](https://pypi.org/project/specsr-roman/)
+[![Downloads](https://img.shields.io/pepy/dt/specsr-roman?label=downloads&color=2563a8)](https://pepy.tech/projects/specsr-roman)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2563a8)](https://github.com/aryana-haghjoo/specsr-roman/blob/main/LICENSE) <br>
+[![Tests](https://img.shields.io/github/actions/workflow/status/aryana-haghjoo/specsr-roman/ci.yml?branch=main&logo=github&label=tests)](https://github.com/aryana-haghjoo/specsr-roman/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-online-4c1?logo=readthedocs&logoColor=white)](https://aryana-haghjoo.github.io/specsr-roman/)
+[![Ruff](https://img.shields.io/badge/linted%20with-Ruff-4c1?logo=ruff&logoColor=white)](https://github.com/astral-sh/ruff)
+[![Last commit](https://img.shields.io/github/last-commit/aryana-haghjoo/specsr-roman?logo=github&label=last%20commit&color=4c1)](https://github.com/aryana-haghjoo/specsr-roman/commits/main) <br>
+[![Tutorial](https://img.shields.io/badge/tutorial-notebook-c98a00?logo=jupyter&logoColor=white)](https://github.com/aryana-haghjoo/specsr-roman/blob/main/tutorials/01_getting_started.ipynb)
+[![Model weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-model%20weights-c98a00)](https://huggingface.co/aryana-haghjoo/roman-spectral-superresolution)
+[![Training data](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-training%20data-c98a00)](https://huggingface.co/datasets/aryana-haghjoo/romansr-data)
+[![Telescope](https://img.shields.io/badge/telescope-Roman-c98a00?logo=nasa&logoColor=white)](https://roman.gsfc.nasa.gov) <br>
+[![PyTorch](https://img.shields.io/badge/PyTorch-34495e?logo=pytorch&logoColor=white)](https://pytorch.org)
+[![NumPy](https://img.shields.io/badge/NumPy-34495e?logo=numpy&logoColor=white)](https://numpy.org)
+[![SciPy](https://img.shields.io/badge/SciPy-34495e?logo=scipy&logoColor=white)](https://scipy.org)
+[![Astropy](https://img.shields.io/badge/Astropy-34495e?logo=astropy&logoColor=white)](https://www.astropy.org)
 
-[![PyPI](https://img.shields.io/pypi/v/specsr-roman?logo=pypi&logoColor=white)](https://pypi.org/project/specsr-roman/)
-[![Python versions](https://img.shields.io/pypi/pyversions/specsr-roman?logo=python&logoColor=white)](https://pypi.org/project/specsr-roman/)
-[![Status](https://img.shields.io/pypi/status/specsr-roman)](https://pypi.org/project/specsr-roman/)
-[![Wheel](https://img.shields.io/pypi/wheel/specsr-roman)](https://pypi.org/project/specsr-roman/)
-[![Format](https://img.shields.io/pypi/format/specsr-roman)](https://pypi.org/project/specsr-roman/)
-[![Implementation](https://img.shields.io/pypi/implementation/specsr-roman)](https://pypi.org/project/specsr-roman/)
-[![Downloads per month](https://img.shields.io/pypi/dm/specsr-roman?label=downloads)](https://pypistats.org/packages/specsr-roman)
-[![Total downloads](https://static.pepy.tech/badge/specsr-roman)](https://pepy.tech/projects/specsr-roman)
-[![License: MIT](https://img.shields.io/github/license/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/blob/main/LICENSE)
+</div>
 
-[![CI](https://github.com/aryana-haghjoo/specsr-roman/actions/workflows/ci.yml/badge.svg)](https://github.com/aryana-haghjoo/specsr-roman/actions/workflows/ci.yml)
-[![Publish docs](https://github.com/aryana-haghjoo/specsr-roman/actions/workflows/docs.yml/badge.svg)](https://github.com/aryana-haghjoo/specsr-roman/actions/workflows/docs.yml)
-[![Publish to PyPI](https://github.com/aryana-haghjoo/specsr-roman/actions/workflows/release.yml/badge.svg)](https://github.com/aryana-haghjoo/specsr-roman/actions/workflows/release.yml)
-[![Documentation](https://img.shields.io/badge/docs-github.io-brightgreen?logo=readthedocs&logoColor=white)](https://aryana-haghjoo.github.io/specsr-roman/)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![Tested with pytest](https://img.shields.io/badge/tested%20with-pytest-0a9edc?logo=pytest&logoColor=white)](https://pytest.org)
-[![Docs by Sphinx](https://img.shields.io/badge/made%20with-Sphinx-000000?logo=sphinx&logoColor=white)](https://www.sphinx-doc.org)
-
-[![Tutorial: getting started](https://img.shields.io/badge/tutorial-getting%20started-f37626?logo=jupyter&logoColor=white)](https://github.com/aryana-haghjoo/specsr-roman/blob/main/tutorials/01_getting_started.ipynb)
-[![Model weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-model%20weights-yellow)](https://huggingface.co/aryana-haghjoo/roman-spectral-superresolution)
-[![Training data](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-training%20data-yellow)](https://huggingface.co/datasets/aryana-haghjoo/romansr-data)
-[![Training data downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fdatasets%2Faryana-haghjoo%2Fromansr-data&query=%24.downloads&label=%F0%9F%A4%97%20training%20data%20downloads/month&color=yellow)](https://huggingface.co/datasets/aryana-haghjoo/romansr-data)
-
-[![PyTorch](https://img.shields.io/badge/PyTorch-ee4c2c?logo=pytorch&logoColor=white)](https://pytorch.org)
-[![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)](https://numpy.org)
-[![SciPy](https://img.shields.io/badge/SciPy-8caae6?logo=scipy&logoColor=white)](https://scipy.org)
-[![Matplotlib](https://img.shields.io/badge/Matplotlib-11557c)](https://matplotlib.org)
-[![Powered by Astropy](https://img.shields.io/badge/powered%20by-Astropy-orange?logo=astropy&logoColor=white)](https://www.astropy.org)
-[![Roman](https://img.shields.io/badge/telescope-Roman-1a1a4b?logo=nasa&logoColor=white)](https://roman.gsfc.nasa.gov)
-
-[![Release](https://img.shields.io/github/v/release/aryana-haghjoo/specsr-roman?logo=github)](https://github.com/aryana-haghjoo/specsr-roman/releases)
-[![Release date](https://img.shields.io/github/release-date/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/releases)
-[![Commits since release](https://img.shields.io/github/commits-since/aryana-haghjoo/specsr-roman/latest)](https://github.com/aryana-haghjoo/specsr-roman/commits/main)
-[![Last commit](https://img.shields.io/github/last-commit/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/commits/main)
-[![Commit activity](https://img.shields.io/github/commit-activity/y/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/pulse)
-[![Contributors](https://img.shields.io/github/contributors/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/graphs/contributors)
-[![Top language](https://img.shields.io/github/languages/top/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/search?l=python)
-[![Languages](https://img.shields.io/github/languages/count/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman)
-[![Code size](https://img.shields.io/github/languages/code-size/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman)
-[![Repository size](https://img.shields.io/github/repo-size/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman)
-
-[![Stars](https://img.shields.io/github/stars/aryana-haghjoo/specsr-roman?style=social)](https://github.com/aryana-haghjoo/specsr-roman)
-[![Forks](https://img.shields.io/github/forks/aryana-haghjoo/specsr-roman?style=social)](https://github.com/aryana-haghjoo/specsr-roman/forks)
-[![Watchers](https://img.shields.io/github/watchers/aryana-haghjoo/specsr-roman?style=social)](https://github.com/aryana-haghjoo/specsr-roman)
-[![Open issues](https://img.shields.io/github/issues/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/issues)
-[![Closed issues](https://img.shields.io/github/issues-closed/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/issues?q=is%3Aissue+is%3Aclosed)
-[![Open pull requests](https://img.shields.io/github/issues-pr/aryana-haghjoo/specsr-roman)](https://github.com/aryana-haghjoo/specsr-roman/pulls)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/aryana-haghjoo/specsr-roman/pulls)
+---
 
 Roman's High Latitude Spectroscopic Survey will deliver slitless grism spectra
 (R ≈ 461 λ/µm over 1–1.93 µm) for millions of emission-line galaxies. At that
