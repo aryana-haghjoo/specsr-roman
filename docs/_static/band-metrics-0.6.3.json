@@ -1,0 +1,288 @@
+{
+  "roman3": {
+    "label": "Roman Y106, J129, H158",
+    "redshift": {
+      "nmad": 0.0013346958439797163,
+      "median_abs_dz": 0.0009088030783459544,
+      "catastrophic_frac": 0.006711409395973154,
+      "n": 2384
+    },
+    "recovery": {
+      "marginal": 0.8988757133483887,
+      "good": 0.9388095140457153,
+      "strong": 0.8916509747505188
+    },
+    "flux": {
+      "[O III] $\\lambda$5007": {
+        "n": 132,
+        "median_ratio": 0.7697326949702654,
+        "median_log_offset": -0.11366340223122644,
+        "sum_ratio": 0.7411143216874635,
+        "outlier_frac": 0.022727272727272728,
+        "nonpositive_frac": 0.0,
+        "median_ratio_z_ok": 0.7739515475488594,
+        "frac_z_ok": 0.8409090909090909,
+        "median_ratio_z_off": 0.7550330083943192
+      },
+      "H$\\alpha$": {
+        "n": 1813,
+        "median_ratio": 0.9943506980269007,
+        "median_log_offset": -0.0006177370821703061,
+        "sum_ratio": 0.97229787657366,
+        "outlier_frac": 0.04798676227247656,
+        "nonpositive_frac": 0.03640375068946498,
+        "median_ratio_z_ok": 0.9998794069574068,
+        "frac_z_ok": 0.8567493112947658,
+        "median_ratio_z_off": 0.9499352789787557
+      }
+    },
+    "flux_input": {
+      "[O III] $\\lambda$5007": {
+        "n": 132,
+        "median_ratio": 0.9498326229503813,
+        "median_log_offset": -0.01992732857395651,
+        "sum_ratio": 1.0336108779177526,
+        "outlier_frac": 0.1893939393939394,
+        "nonpositive_frac": 0.022727272727272728
+      },
+      "H$\\alpha$": {
+        "n": 1815,
+        "median_ratio": 1.042360556160845,
+        "median_log_offset": 0.01906249821545016,
+        "sum_ratio": 1.0738262581473628,
+        "outlier_frac": 0.10909090909090909,
+        "nonpositive_frac": 0.007713498622589532
+      }
+    },
+    "fwhm_aa": {
+      "[O III] $\\lambda$5007": {
+        "LR": 67.36859633922684,
+        "SR": 20.238469413237485,
+        "HR": 20.491661782314225
+      },
+      "H$\\alpha$": {
+        "LR": 53.60879638643213,
+        "SR": 14.756561757931726,
+        "HR": 13.571016096826888
+      }
+    },
+    "rms_gain": 3.029202461242676,
+    "nii_excess": {
+      "n": 1815,
+      "median_z": 1.041541576385498,
+      "nii6583_ha_median": 0.07018116185498349,
+      "nii_total_ha_median": 0.08655762961726832,
+      "nii_total_ha_p16": 0.08305744306101508,
+      "nii_total_ha_p84": 0.08799374574355415,
+      "predicted_excess": 1.0865576296172683,
+      "measured_input_ratio": 1.042360556160845
+    }
+  },
+  "rubin_y1": {
+    "label": "+ Rubin $ugrizy$, 1 yr",
+    "redshift": {
+      "nmad": 0.0012023051967844367,
+      "median_abs_dz": 0.0008153390372171998,
+      "catastrophic_frac": 0.00041946308724832214,
+      "n": 2384
+    },
+    "recovery": {
+      "marginal": 0.9051469564437866,
+      "good": 1.0071985721588135,
+      "strong": 0.9772491455078125
+    },
+    "flux": {
+      "[O III] $\\lambda$5007": {
+        "n": 132,
+        "median_ratio": 0.781148162037288,
+        "median_log_offset": -0.10726686723822204,
+        "sum_ratio": 0.7799819639835913,
+        "outlier_frac": 0.022727272727272728,
+        "nonpositive_frac": 0.0,
+        "median_ratio_z_ok": 0.781148162037288,
+        "frac_z_ok": 0.9242424242424242,
+        "median_ratio_z_off": 0.7630510959155363
+      },
+      "H$\\alpha$": {
+        "n": 1815,
+        "median_ratio": 1.0645076126248323,
+        "median_log_offset": 0.02999027076403499,
+        "sum_ratio": 1.0619047659054455,
+        "outlier_frac": 0.049035812672176306,
+        "nonpositive_frac": 0.03746556473829201,
+        "median_ratio_z_ok": 1.0687159142531524,
+        "frac_z_ok": 0.8804407713498622,
+        "median_ratio_z_off": 1.013435191317699
+      }
+    },
+    "flux_input": {
+      "[O III] $\\lambda$5007": {
+        "n": 132,
+        "median_ratio": 0.9498326229503813,
+        "median_log_offset": -0.01992732857395651,
+        "sum_ratio": 1.0336108779177526,
+        "outlier_frac": 0.1893939393939394,
+        "nonpositive_frac": 0.022727272727272728
+      },
+      "H$\\alpha$": {
+        "n": 1815,
+        "median_ratio": 1.042360556160845,
+        "median_log_offset": 0.01906249821545016,
+        "sum_ratio": 1.0738262581473628,
+        "outlier_frac": 0.10909090909090909,
+        "nonpositive_frac": 0.007713498622589532
+      }
+    },
+    "fwhm_aa": {
+      "[O III] $\\lambda$5007": {
+        "LR": 67.36859633922684,
+        "SR": 21.444546032562776,
+        "HR": 20.491661782314225
+      },
+      "H$\\alpha$": {
+        "LR": 53.60879638643213,
+        "SR": 15.204536756887366,
+        "HR": 13.571016096826888
+      }
+    },
+    "rms_gain": 2.9293341636657715
+  },
+  "rubin_y10": {
+    "label": "+ Rubin $ugrizy$, 10 yr",
+    "redshift": {
+      "nmad": 0.001225514686666429,
+      "median_abs_dz": 0.0008262940100394189,
+      "catastrophic_frac": 0.00041946308724832214,
+      "n": 2384
+    },
+    "recovery": {
+      "marginal": 0.84120112657547,
+      "good": 0.945178210735321,
+      "strong": 0.950766384601593
+    },
+    "flux": {
+      "[O III] $\\lambda$5007": {
+        "n": 132,
+        "median_ratio": 0.8339200923942109,
+        "median_log_offset": -0.07887618128649965,
+        "sum_ratio": 0.8512810464397548,
+        "outlier_frac": 0.030303030303030304,
+        "nonpositive_frac": 0.0,
+        "median_ratio_z_ok": 0.8356310584062865,
+        "frac_z_ok": 0.9015151515151515,
+        "median_ratio_z_off": 0.7189816562547442
+      },
+      "H$\\alpha$": {
+        "n": 1814,
+        "median_ratio": 1.0016730209533067,
+        "median_log_offset": 0.0029620124431920924,
+        "sum_ratio": 1.05494530405413,
+        "outlier_frac": 0.05898566703417861,
+        "nonpositive_frac": 0.029768467475192944,
+        "median_ratio_z_ok": 1.0048755977107076,
+        "frac_z_ok": 0.8826446280991735,
+        "median_ratio_z_off": 0.9737518597739637
+      }
+    },
+    "flux_input": {
+      "[O III] $\\lambda$5007": {
+        "n": 132,
+        "median_ratio": 0.9498326229503813,
+        "median_log_offset": -0.01992732857395651,
+        "sum_ratio": 1.0336108779177526,
+        "outlier_frac": 0.1893939393939394,
+        "nonpositive_frac": 0.022727272727272728
+      },
+      "H$\\alpha$": {
+        "n": 1815,
+        "median_ratio": 1.042360556160845,
+        "median_log_offset": 0.01906249821545016,
+        "sum_ratio": 1.0738262581473628,
+        "outlier_frac": 0.10909090909090909,
+        "nonpositive_frac": 0.007713498622589532
+      }
+    },
+    "fwhm_aa": {
+      "[O III] $\\lambda$5007": {
+        "LR": 67.36859633922684,
+        "SR": 22.03683374801841,
+        "HR": 20.491661782314225
+      },
+      "H$\\alpha$": {
+        "LR": 53.60879638643213,
+        "SR": 14.551747302488574,
+        "HR": 13.571016096826888
+      }
+    },
+    "rms_gain": 2.692044258117676
+  },
+  "photonly": {
+    "label": "9 bands, no spectrum",
+    "redshift": {
+      "nmad": 0.01151742972433567,
+      "median_abs_dz": 0.007741228211671114,
+      "catastrophic_frac": 0.0,
+      "n": 2384
+    },
+    "recovery": {
+      "marginal": 0.8249342441558838,
+      "good": 0.9445431232452393,
+      "strong": 0.9313247203826904
+    },
+    "flux": {
+      "[O III] $\\lambda$5007": {
+        "n": 132,
+        "median_ratio": 0.8354629347245399,
+        "median_log_offset": -0.0780756233624078,
+        "sum_ratio": 0.8159890859744076,
+        "outlier_frac": 0.05303030303030303,
+        "nonpositive_frac": 0.0,
+        "median_ratio_z_ok": 0.8959283211444722,
+        "frac_z_ok": 0.15151515151515152,
+        "median_ratio_z_off": 0.8257456988526011
+      },
+      "H$\\alpha$": {
+        "n": 1812,
+        "median_ratio": 0.9852639173171309,
+        "median_log_offset": -0.003948704245368898,
+        "sum_ratio": 0.9799723897292907,
+        "outlier_frac": 0.05353200883002208,
+        "nonpositive_frac": 0.03863134657836645,
+        "median_ratio_z_ok": 1.006056735387204,
+        "frac_z_ok": 0.14490358126721764,
+        "median_ratio_z_off": 0.9825399434305956
+      }
+    },
+    "flux_input": {
+      "[O III] $\\lambda$5007": {
+        "n": 132,
+        "median_ratio": 0.9498326229503813,
+        "median_log_offset": -0.01992732857395651,
+        "sum_ratio": 1.0336108779177526,
+        "outlier_frac": 0.1893939393939394,
+        "nonpositive_frac": 0.022727272727272728
+      },
+      "H$\\alpha$": {
+        "n": 1815,
+        "median_ratio": 1.042360556160845,
+        "median_log_offset": 0.01906249821545016,
+        "sum_ratio": 1.0738262581473628,
+        "outlier_frac": 0.10909090909090909,
+        "nonpositive_frac": 0.007713498622589532
+      }
+    },
+    "fwhm_aa": {
+      "[O III] $\\lambda$5007": {
+        "LR": 67.36859633922684,
+        "SR": 22.708129929344185,
+        "HR": 20.491661782314225
+      },
+      "H$\\alpha$": {
+        "LR": 53.60879638643213,
+        "SR": 14.755145326333944,
+        "HR": 13.571016096826888
+      }
+    },
+    "rms_gain": 2.779646873474121
+  }
+}

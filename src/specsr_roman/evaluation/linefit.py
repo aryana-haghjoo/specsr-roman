@@ -29,8 +29,11 @@ from scipy.optimize import curve_fit, least_squares
 
 __all__ = [
     "HBETA_OIII_REST_UM",
+    "NII_HALPHA_REST_UM",
     "ROMAN_FIT",
     "fit_hbeta_oiii",
+    "fit_nii_halpha",
+    "fit_shared_width",
     "fit_line_sideband_weighted",
     "gauss_lin",
     "line_flux_from_fit",
@@ -156,40 +159,45 @@ C_KMS = 299792.458
 # H-beta, [O III] 4959 and [O III] 5007: three lines within 9000 km/s that the
 # prism merges into one feature.
 HBETA_OIII_REST_UM = (0.486133, 0.495891, 0.500684)
+# [N II] 6548, H-alpha and [N II] 6583: one feature at grism resolution once
+# the galaxy's extent broadens the lines.
+NII_HALPHA_REST_UM = (0.65481, 0.65628, 0.65835)
 
 
-def fit_hbeta_oiii(wavelength, flux, z, *, window_kms: float = 20000.0,
-                   sigma_lo_kms: float = 40.0, sigma_hi_kms: float = 3000.0):
-    """Joint fit of H-beta and the [O III] doublet: three Gaussians, one width.
+def fit_shared_width(wavelength, flux, z, rest_um, centre_um, *,
+                     window_kms: float, sigma_lo_kms: float = 40.0,
+                     sigma_hi_kms: float = 3000.0, p0_sigma_kms: float = 300.0,
+                     amp_guess=None, require_all: bool = True):
+    """Gaussians at fixed relative centres with one shared velocity width.
 
-    A single Gaussian cannot measure these lines at prism resolution. Centred on
-    H-beta it widens until it holds the [O III] lines as well (fitted sigma
-    ~8000 km/s for half the sample, and ten times the true flux); centred on
-    5007 it absorbs 4959 and reads a third high. Fitting the three together at
-    fixed centres with a shared width assigns the blended flux to the right
-    line. It is the model ``scripts/doublet_deblending.py`` uses for the doublet
-    ratio, over a wider window so that the prism's H-beta wing and the continuum
-    beyond it are inside the fit.
+    The lines sit at the catalogue redshift, their amplitudes are free and
+    non-negative, and a linear continuum is fitted with them over
+    ``+/-window_kms`` about ``centre_um * (1 + z)``. Fitting blended lines
+    together assigns the blended flux to each line by their known separations.
 
-    The fit runs in velocity about the doublet midpoint, with amplitudes bounded
-    non-negative, for the reasons given there.
+    ``require_all`` refuses the fit when any line falls off the grid; otherwise
+    an off-grid line is left out of the model and its amplitude is NaN.
+    ``amp_guess`` gives the starting amplitudes as fractions of the peak.
 
-    Returns ``{"amp": (A_hb, A_4959, A_5007), "sigma_um": (...), "sigma_kms":
-    float}``, with each ``sigma_um`` the shared velocity width at that line's
-    wavelength, or ``None`` when the lines fall off the grid or the fit fails.
+    Returns ``{"amp": tuple, "sigma_um": tuple, "sigma_kms": float}``, with
+    each ``sigma_um`` the shared width at that line's wavelength, or ``None``
+    when the fit cannot be made.
     """
     wavelength = np.asarray(wavelength, float)
     flux = np.asarray(flux, float)
-    centres = np.asarray(HBETA_OIII_REST_UM) * (1.0 + float(z))
-    lam0 = 0.5 * (centres[1] + centres[2])
+    centres = np.asarray(rest_um, float) * (1.0 + float(z))
+    lam0 = float(centre_um) * (1.0 + float(z))
+    on = (centres >= wavelength[0]) & (centres <= wavelength[-1])
+    if (require_all and not on.all()) or not on.any():
+        return None
     v_all = (wavelength - lam0) / lam0 * C_KMS
     m = np.abs(v_all) <= window_kms
-    if centres[0] < wavelength[0] or centres[2] > wavelength[-1] or m.sum() < 30:
+    if m.sum() < 30:
         return None
     v, y = v_all[m], flux[m]
     if not np.isfinite(y).all():
         return None
-    vc = (centres - lam0) / lam0 * C_KMS
+    vc = ((centres - lam0) / lam0 * C_KMS)[on]
 
     def model(p):
         g = p[0] + p[1] * v
@@ -199,9 +207,11 @@ def fit_hbeta_oiii(wavelength, flux, z, *, window_kms: float = 20000.0,
 
     med = float(np.median(y))
     amp0 = max(float(np.max(y) - med), 1e-6)
-    p0 = [med, 0.0, 300.0, amp0 * 0.3, amp0 / 3.33, amp0]
-    lo = [-np.inf, -np.inf, sigma_lo_kms, 0.0, 0.0, 0.0]
-    hi = [np.inf, np.inf, sigma_hi_kms, np.inf, np.inf, np.inf]
+    guess = np.ones(len(centres)) if amp_guess is None else np.asarray(amp_guess, float)
+    k = int(on.sum())
+    p0 = [med, 0.0, p0_sigma_kms] + list(amp0 * guess[on])
+    lo = [-np.inf, -np.inf, sigma_lo_kms] + [0.0] * k
+    hi = [np.inf, np.inf, sigma_hi_kms] + [np.inf] * k
     r = least_squares(lambda p: model(p) - y, p0, bounds=(lo, hi),
                       max_nfev=4000, method="trf")
     if not r.success:
@@ -211,10 +221,47 @@ def fit_hbeta_oiii(wavelength, flux, z, *, window_kms: float = 20000.0,
     # positive number, not as zero. Left alone it is plotted forty decades
     # below the line it failed to find; it is a non-detection and is returned
     # as one.
-    amps = [float(a) if a > 1e-4 * amp0 else 0.0 for a in r.x[3:]]
-    return {"amp": tuple(amps),
+    amps = np.full(len(centres), np.nan)
+    amps[on] = [float(a) if a > 1e-4 * amp0 else 0.0 for a in r.x[3:]]
+    return {"amp": tuple(float(a) for a in amps),
             "sigma_um": tuple(float(sig / C_KMS * c) for c in centres),
             "sigma_kms": sig}
+
+
+def fit_hbeta_oiii(wavelength, flux, z, *, window_kms: float = 20000.0,
+                   sigma_lo_kms: float = 40.0, sigma_hi_kms: float = 3000.0,
+                   require_all: bool = True):
+    """Joint fit of H-beta and the [O III] doublet: three Gaussians, one width.
+
+    A single Gaussian cannot measure these lines at prism resolution. Centred on
+    H-beta it widens until it holds the [O III] lines as well (fitted sigma
+    ~8000 km/s for half the sample, and ten times the true flux); centred on
+    5007 it absorbs 4959 and reads a third high. Fitting the three together at
+    fixed centres with a shared width assigns the blended flux to the right
+    line. It is the model ``scripts/doublet_deblending.py`` uses for the doublet
+    ratio, over a wider window so that the prism's H-beta wing and the continuum
+    beyond it are inside the fit. The window is centred on the doublet midpoint.
+
+    Returns ``{"amp": (A_hb, A_4959, A_5007), "sigma_um": (...), "sigma_kms":
+    float}`` (see :func:`fit_shared_width`), or ``None``.
+    """
+    mid = 0.5 * (HBETA_OIII_REST_UM[1] + HBETA_OIII_REST_UM[2])
+    return fit_shared_width(wavelength, flux, z, HBETA_OIII_REST_UM, mid,
+                            window_kms=window_kms, sigma_lo_kms=sigma_lo_kms,
+                            sigma_hi_kms=sigma_hi_kms,
+                            amp_guess=(0.3, 1 / 3.33, 1.0),
+                            require_all=require_all)
+
+
+def fit_nii_halpha(wavelength, flux, z, *, window_kms: float = 4000.0):
+    """Joint fit of H-alpha and [N II] 6548, 6583, with a shared width.
+
+    The same model as :func:`fit_hbeta_oiii`, over the window the JWST
+    companion paper uses. Returns amplitudes ``(A_6548, A_Ha, A_6583)``.
+    """
+    return fit_shared_width(wavelength, flux, z, NII_HALPHA_REST_UM,
+                            NII_HALPHA_REST_UM[1], window_kms=window_kms,
+                            p0_sigma_kms=150.0, amp_guess=(0.03, 1.0, 0.1))
 
 
 def line_flux_from_fit(fit):

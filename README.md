@@ -107,7 +107,7 @@ specsr-roman evaluate figures --outdir figures/
 
 ## Results
 
-Version 0.6.1 retains the independently trained v0.6.0 chain
+Version 0.6.3 retains the independently trained v0.6.0 chain
 `sr1_ou2024_v6_independent → zhead_ou2024_roman_med3_noisy_independent →
 sr2_ou2024_v5_romanonly_independent`.
 
@@ -134,6 +134,21 @@ Catastrophic means |Δz|/(1+z) > 0.15. The control removes the spectrum
 from the redshift head; its SR2 still reads the spectrum. No observed outliers
 in this finite sample does not imply a zero population outlier rate.
 
+At the same nine-band photometric depth, adding the grism reduces NMAD
+by **9.4×** (0.01152 to 0.00123). The figure groups spectra by the highest
+expected line S/N. The bars show 95% intervals from 3,000 bootstrap samples
+that keep all visits to each galaxy together.
+
+![Redshift predictions, NMAD and precision gain across four line S/N bins](docs/_static/redshift.png)
+
+To reproduce the figure, download the four test prediction caches from the
+[dataset](https://huggingface.co/datasets/aryana-haghjoo/romansr-data)
+into one directory and run this command from the repository root.
+
+```bash
+python scripts/make_redshift_figure.py --cache-dir /path/to/caches --output redshift.pdf
+```
+
 **Line amplitude recovery — Roman three-band chain**
 
 Median recovered/true flux in detected line regions, binned by the best
@@ -152,13 +167,29 @@ integrated line S/N in the grism. Lines below S/N 2 are excluded.
 | + Rubin Year 10 | 0.84 / 0.94 / 0.95 |
 | Photometry-only redshift control | 0.82 / 0.94 / 0.93 |
 
+**Integrated line fluxes — Roman three-band chain**
+
+A joint fit of Hβ and the [O III] doublet gives a median [O III] λ5007
+flux relative to the target of 0.95 in the input and 0.77 after SR2.
+Across 132 fits, the fraction off by more than a factor of two falls
+from 19% to 2%, while the downward bias increases.
+
+For Hα the median ratio changes from 1.04 to 0.99. A joint fit to the
+target spectra gives a median total [N II]/Hα ratio of 0.087. Blending
+both neighbors fully into Hα would raise the input ratio to about 1.09.
+See the [per-configuration measurements](docs/_static/band-metrics-0.6.3.json).
+
+**Response and uncertainty**
+
 Frozen test caches, exact metrics, the split record and weight provenance are
 available with the [dataset](https://huggingface.co/datasets/aryana-haghjoo/romansr-data)
 and [models](https://huggingface.co/aryana-haghjoo/roman-spectral-superresolution).
 Version 0.6.1 completes the audits of these weights. The Roman SR2 deployed
 line-response exponent is **0.098** (galaxy-grouped 95% bootstrap
 interval 0.089–0.106; 0.255 for strong lines), compared with 1 for
-proportional recovery. The nominal central 68% redshift interval covers
+proportional recovery. These exponents correspond to about 7% and 19%
+more recovered flux per doubling of input line strength, respectively.
+The nominal central 68% redshift interval covers
 **98.7%** of test truths. Spectral coverage is 75.5% within 1σ overall
 and 92.1% within 1.96σ in detected-line regions.
 These are diagnostics; no recalibration was fitted on the test data.

@@ -62,3 +62,7 @@ docs/jupyter_execute/
 
 # Retired scripts kept locally; the package supersedes them (git history has them too)
 .archive/
+
+# Superseded datasets, checkpoints and figures: local only, described in its README
+/archive/*
+!/archive/README.md

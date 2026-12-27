@@ -36,11 +36,11 @@ from ..grids import (
 )
 from . import figures as F
 from .dataset_figures import _stretch, build_cutout_cache
-from .linefit import ROMAN_FIT, measure_line_fluxes
+from .linefit import ROMAN_FIT, fit_hbeta_oiii, fit_nii_halpha, measure_line_fluxes
 from .metrics import MIN_BEST_LINE_SNR, RECOVERABILITY_BINS, detected_line_mask
 
 __all__ = ["BandConfig", "BANDS", "load_band_caches", "measure_band_metrics",
-           "nii_halpha_ratio",
+           "nii_halpha_ratio", "nii_halpha_excess",
            "make_band_figures", "plot_response_bands"]
 
 
@@ -98,6 +98,8 @@ def load_band_caches(bands=BANDS, cache_dir: str | None = None) -> dict:
     for b in bands:
         path = (os.path.join(cache_dir, f"pred_cache_{b.key}.npz") if cache_dir
                 else b.cache)
+        if cache_dir and b.key == "roman3" and not os.path.exists(path):
+            path = os.path.join(cache_dir, "pred_cache.npz")
         if os.path.exists(path):
             out[b] = _with_scales(np.load(path, allow_pickle=True))
         else:
@@ -559,13 +561,39 @@ def _physical_scales(c):
     return c["lr_std"] * k_lr, c["hr_std"] * k_hr
 
 
+def _joint_oiii_fluxes(wl_um, z, spectra, scales):
+    """[O III] 5007 flux from the joint H-beta + [O III] fit, per spectrum set.
+
+    H-beta, 4959 and 5007 share one width at fixed centres
+    (:func:`~specsr_roman.evaluation.linefit.fit_hbeta_oiii`). H-beta is left
+    out of the model where it falls blueward of the band. Fluxes are
+    ``sqrt(2 pi) A sigma`` in the units of :func:`measure_line_fluxes`.
+    """
+    n = len(z)
+    out = {f"{q}_{kind}": np.full(n, np.nan) for kind in spectra
+           for q in ("flux", "sigma")}
+    for i in range(n):
+        for kind, arr in spectra.items():
+            fit = fit_hbeta_oiii(wl_um, arr[i], z[i], require_all=False)
+            if fit is None or not np.isfinite(fit["amp"][2]):
+                continue
+            sig = fit["sigma_um"][2]
+            out[f"flux_{kind}"][i] = (np.sqrt(2.0 * np.pi) * fit["amp"][2] * sig
+                                      * float(scales[kind][i]))
+            out[f"sigma_{kind}"][i] = sig
+    return out
+
+
 def line_fluxes(c):
     """Gaussian-fit fluxes [erg/s/cm2] of the detected lines, LR / SR / HR.
 
     A line enters where it is detected in the grism data
     (:data:`~specsr_roman.evaluation.metrics.MIN_BEST_LINE_SNR`), as everywhere
-    else. The fit is the JWST companion paper's: a Gaussian on a linear
-    continuum, with the flux ``sqrt(2 pi) A sigma``.
+    else. The fits are the JWST companion paper's. H-alpha is a Gaussian on a
+    linear continuum, which at grism resolution also takes in [N II]. [O III]
+    5007 comes from a joint fit with H-beta and 4959 at a shared width, so that
+    the flux of 4959 is not assigned to its neighbour. The flux is
+    ``sqrt(2 pi) A sigma``.
     """
     s_lr, s_hr = _physical_scales(c)
     out = {}
@@ -573,15 +601,20 @@ def line_fluxes(c):
         rows = np.where(c["line_snr"][:, k] >= MIN_BEST_LINE_SNR)[0]
         if not rows.size:
             continue
-        m = measure_line_fluxes(
-            c["wl_um"], c["z_true"][rows],
-            {"LR": c["lr"][rows], "SR": c["sr2"][rows], "HR": c["hr"][rows]},
-            {"LR": s_lr[rows], "SR": s_hr[rows], "HR": s_hr[rows]},
-            [lam], ["line"], **ROMAN_FIT)
+        spectra = {"LR": c["lr"][rows], "SR": c["sr2"][rows], "HR": c["hr"][rows]}
+        scales = {"LR": s_lr[rows], "SR": s_hr[rows], "HR": s_hr[rows]}
+        if k == 2:                                      # [O III] 5007
+            m = _joint_oiii_fluxes(c["wl_um"], c["z_true"][rows], spectra, scales)
+            flux = {kind: m[f"flux_{kind}"] for kind in spectra}
+            sigma = {kind: m[f"sigma_{kind}"] for kind in spectra}
+        else:
+            m = measure_line_fluxes(c["wl_um"], c["z_true"][rows], spectra, scales,
+                                    [lam], ["line"], **ROMAN_FIT)
+            flux = {kind: m[f"line_flux_{kind}"] for kind in spectra}
+            sigma = {kind: m[f"line_sigma_{kind}"] for kind in spectra}
         # the fit integrates over micron; fluxes are per Angstrom
-        out[name] = {kind: m[f"line_flux_{kind}"] * 1e4 for kind in ("LR", "SR", "HR")}
-        out[name].update(rows=rows,
-                         sigma={kind: m[f"line_sigma_{kind}"] for kind in ("LR", "SR", "HR")})
+        out[name] = {kind: flux[kind] * 1e4 for kind in spectra}
+        out[name].update(rows=rows, sigma=sigma)
     return out
 
 
@@ -592,7 +625,10 @@ def flux_stats(pred, ref, outlier_factor=2.0):
     ratio = pred / ref
     pos = pred > 0
     out = (~pos) | (ratio > outlier_factor) | (ratio < 1.0 / outlier_factor)
+    # the median offset of the points a logarithmic axis can show
+    log_off = np.log10(ratio[pos]) if pos.any() else np.array([np.nan])
     return {"n": int(ok.sum()), "median_ratio": float(np.median(ratio)),
+            "median_log_offset": float(np.median(log_off)),
             "sum_ratio": float(pred.sum() / ref.sum()),
             "outlier_frac": float(out.mean()), "nonpositive_frac": float((~pos).mean())}
 
@@ -626,6 +662,7 @@ def plot_line_flux(caches, fluxes=None):
             ax.set_ylim(lo, hi)
             ax.text(0.04, 0.96,
                     f"$n$ = {st['n']:,}\nmedian = {st['median_ratio']:.2f}\n"
+                    f"median log = {round(st['median_log_offset'], 2) + 0.0:+.2f} dex\n"
                     rf"$\Sigma/\Sigma_{{\rm HR}}$ = {st['sum_ratio']:.2f}" "\n"
                     f"outliers: {100 * st['outlier_frac']:.0f}%\n"
                     f"non-positive: {100 * st['nonpositive_frac']:.0f}%",
@@ -748,6 +785,37 @@ def nii_halpha_ratio(c, half_aa: float = 7.0,
             "corr": float(np.corrcoef(lo, lt)[0, 1])}
 
 
+def nii_halpha_excess(c, fluxes) -> dict:
+    """How much [N II] the grism H-alpha flux should carry, from the target.
+
+    A single Gaussian on the grism H-alpha feature measures H-alpha plus
+    [N II]. A joint fit of H-alpha and [N II] 6548, 6583 at a shared width to
+    the target spectra of the H-alpha panel's lines gives [N II]/H-alpha, and
+    so the excess the input should show: 1 + (6548 + 6583)/H-alpha, against
+    the measured median input-to-target ratio.
+    """
+    f = fluxes[r"H$\alpha$"]
+    rows = f["rows"]
+    wl, z, hr = c["wl_um"], c["z_true"], c["hr"]
+    r6583, rtot = [], []
+    for i in rows:
+        fit = fit_nii_halpha(wl, hr[i], z[i])
+        if fit is None or not fit["amp"][1] > 0:
+            continue
+        a = fit["amp"]
+        r6583.append(a[2] / a[1])
+        rtot.append((a[0] + a[2]) / a[1])
+    r6583, rtot = np.asarray(r6583), np.asarray(rtot)
+    return {"n": int(len(rtot)),
+            "median_z": float(np.median(z[rows])),
+            "nii6583_ha_median": float(np.median(r6583)),
+            "nii_total_ha_median": float(np.median(rtot)),
+            "nii_total_ha_p16": float(np.percentile(rtot, 16)),
+            "nii_total_ha_p84": float(np.percentile(rtot, 84)),
+            "predicted_excess": float(1.0 + np.median(rtot)),
+            "measured_input_ratio": flux_stats(f["LR"], f["HR"])["median_ratio"]}
+
+
 # ---------------------------------------------------------------------------
 # Numbers
 # ---------------------------------------------------------------------------
@@ -778,6 +846,8 @@ def measure_band_metrics(caches, fluxes=None) -> dict:
                     f["SR"][~near], f["HR"][~near])["median_ratio"]
             m["fwhm_aa"][name] = {kind: float(2.3548e4 * np.nanmedian(f["sigma"][kind]))
                                   for kind in ("LR", "SR", "HR")}
+        if b.key == "roman3" and r"H$\alpha$" in fluxes[b]:
+            m["nii_excess"] = nii_halpha_excess(c, fluxes[b])
         rms_lr = np.sqrt(np.mean((c["lr"] - c["hr"]) ** 2, axis=1))
         rms_sr = np.sqrt(np.mean((c["sr2"] - c["hr"]) ** 2, axis=1))
         m["rms_gain"] = float(np.median(rms_lr / rms_sr))

@@ -3,6 +3,18 @@
 Notable changes to `specsr-roman`. Versions follow [semantic
 versioning](https://semver.org/); until 1.0 the public API may still move.
 
+## [0.6.3] — 2026-12-26
+
+- Fit the [O III] doublet and Hβ together at a shared velocity width and
+  estimate the contribution of [N II] to blended Hα using the target spectra.
+- Include integrated flux metrics and a redshift figure with 95% intervals
+  from 3,000 galaxy bootstrap samples. Reproduce the figure with
+  `scripts/make_redshift_figure.py`.
+- Accept both `pred_cache.npz` and `pred_cache_roman3.npz` for the Roman
+  baseline in a cache directory.
+
+The weights, test predictions, split and uncertainty audits are unchanged.
+
 ## [0.6.2] — 2026-10-20
 
 Plotting changes behind the manuscript's figures. The weights, dataset, test
