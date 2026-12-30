@@ -2,7 +2,7 @@
 
 This page is the API in reference form. For the same ground covered as a
 worked example — with plots, real numbers and the reasoning behind them — see
-the [getting-started notebook](../tutorials/01_getting_started.ipynb).
+the [super-resolution tutorial](../tutorials/02_super_resolution.ipynb).
 
 ## Super-resolve a spectrum
 

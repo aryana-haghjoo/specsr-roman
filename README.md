@@ -16,7 +16,7 @@
 [![Docs](https://img.shields.io/badge/docs-online-4c1?logo=readthedocs&logoColor=white)](https://aryana-haghjoo.github.io/specsr-roman/)
 [![Ruff](https://img.shields.io/badge/linted%20with-Ruff-4c1?logo=ruff&logoColor=white)](https://github.com/astral-sh/ruff)
 [![Last commit](https://img.shields.io/github/last-commit/aryana-haghjoo/specsr-roman?logo=github&label=last%20commit&color=4c1)](https://github.com/aryana-haghjoo/specsr-roman/commits/main) <br>
-[![Tutorial](https://img.shields.io/badge/tutorial-notebook-c98a00?logo=jupyter&logoColor=white)](https://github.com/aryana-haghjoo/specsr-roman/blob/main/tutorials/01_getting_started.ipynb)
+[![Tutorials](https://img.shields.io/badge/tutorials-notebooks-c98a00?logo=jupyter&logoColor=white)](https://github.com/aryana-haghjoo/specsr-roman/tree/main/tutorials)
 [![Model weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-model%20weights-c98a00)](https://huggingface.co/aryana-haghjoo/roman-spectral-superresolution)
 [![Training data](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-training%20data-c98a00)](https://huggingface.co/datasets/aryana-haghjoo/romansr-data)
 [![Telescope](https://img.shields.io/badge/telescope-Roman-c98a00?logo=nasa&logoColor=white)](https://roman.gsfc.nasa.gov) <br>
@@ -88,11 +88,17 @@ missing-input mode of a photometry-trained head; a grism-only model would
 need separate training. The older release's ablation numbers do not describe
 these new weights.
 
-**New here?** [`tutorials/01_getting_started.ipynb`](tutorials/01_getting_started.ipynb)
-([rendered](https://aryana-haghjoo.github.io/specsr-roman/tutorials/01_getting_started.html))
-runs the whole thing end to end on a 512-spectrum reserved-test sample: one super-resolved
-spectrum, the redshift PDF, what photometry buys, and the recoverability-binned
-line recovery below. Two minutes on a CPU, no dataset download.
+**New here?** Two notebooks walk through the project. Both run on a CPU in a few
+minutes, without the full dataset.
+
+1. [Data preparation](tutorials/01_data_preparation.ipynb)
+   ([rendered](https://aryana-haghjoo.github.io/specsr-roman/tutorials/01_data_preparation.html)):
+   from a simulated Roman image to training pairs. Matching galaxies to their
+   SEDs, dispersing them into 2D spectra, and extracting 1D spectra.
+2. [Super-resolution](tutorials/02_super_resolution.ipynb)
+   ([rendered](https://aryana-haghjoo.github.io/specsr-roman/tutorials/02_super_resolution.html)):
+   one spectrum through each stage of the network, then redshifts and line
+   recovery on 512 reserved-test spectra.
 
 From the command line:
 
@@ -301,7 +307,7 @@ spectra whose true Hα or [O III] flux exceeds the survey's line-flux limit
 Or skip it: the built dataset is on the
 [Hub](https://huggingface.co/datasets/aryana-haghjoo/romansr-data), together
 with a 3.8 MB, 512-row `tutorial/` subset drawn from the held-out split for the
-notebook above.
+second tutorial. The first tutorial runs these extraction steps on one detector.
 
 Each (visit, SCA) runs in its own subprocess — grizli's numba disperser
 corrupts the heap when thousands of sources go through one process — and caches

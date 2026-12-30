@@ -4,10 +4,13 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import LogNorm
 from matplotlib.ticker import NullFormatter
 
 KEYS = ("roman3", "rubin_y1", "rubin_y10", "photonly")
-TITLES = ("Roman 3 + grism", "+ Rubin (1 yr)", "+ Rubin (10 yr)", "9 bands only")
+# Same configuration labels as the line-flux and S/N figures.
+TITLES = ("Roman Y106, J129, H158", r"+ Rubin $ugrizy$, 1 yr",
+          r"+ Rubin $ugrizy$, 10 yr", "9 bands, no spectrum")
 COLORS = [plt.cm.plasma(t) for t in (0.52, 0.72, 0.18)] + ["0.5"]
 MARKERS = "osD^"  # Same order and symbols as the line-response figure.
 
@@ -69,24 +72,39 @@ def main():
     plt.rcParams.update({"font.family": "serif", "mathtext.fontset": "stix",
                          "font.size": 8, "axes.linewidth": 0.6, "pdf.fonttype": 42})
     fig = plt.figure(figsize=(7.15, 5.75))
-    grid = fig.add_gridspec(3, 4, left=.106, right=.985, bottom=.135, top=.95,
+    grid = fig.add_gridspec(3, 4, left=.106, right=.935, bottom=.135, top=.95,
                             height_ratios=[1, 1.03, .65], wspace=.12, hspace=.44)
+    top = grid[0, :].subgridspec(1, 5, width_ratios=[1, 1, 1, 1, .06], wspace=.12)
+    density = []
     for i, predicted in enumerate(predictions):
-        ax = fig.add_subplot(grid[0, i])
+        ax = fig.add_subplot(top[0, i])
         out = abs(errors[i]) > .15
-        ax.scatter(truth, predicted, s=3, edgecolors="none", color=COLORS[i],
-                   alpha=.65, rasterized=True)
-        ax.plot([.4, 2.7], [.4, 2.7], lw=.65, color="0.2")
-        ax.scatter(truth[out], predicted[out], s=10, facecolors="none",
+        density.append(ax.hexbin(truth, predicted, gridsize=30, mincnt=1, cmap="viridis",
+                                 extent=(.4, 2.7, .4, 2.7), linewidths=.2))
+        ax.plot([.4, 2.7], [.4, 2.7], "--", lw=.7, color="0.4")
+        # Circle the cells that hold outliers, centered on the drawn hexagons.
+        cells = density[-1].get_offsets()
+        points = np.column_stack([truth[out], predicted[out]])
+        near = np.argmin(((points[:, None] - cells) ** 2).sum(axis=2), axis=1)
+        ax.scatter(*cells[np.unique(near)].T, s=20, facecolors="none",
                    edgecolors="0.1", linewidths=.6)
         ax.set(xlim=(.4, 2.7), ylim=(.4, 2.7), xticks=[.5, 1, 1.5, 2, 2.5],
                yticks=[.5, 1, 1.5, 2, 2.5], xlabel="True redshift")
         ax.tick_params(labelleft=i == 0, length=2.5, pad=2)
         if not i:
             ax.set_ylabel("Predicted redshift")
-        ax.set_title(TITLES[i], fontsize=8)
+        ax.set_title(TITLES[i], fontsize=7.5)
         ax.text(.05, .94, rf"$\sigma_{{\rm NMAD}}={nmad(errors)[i]:.4f}$"
-                + f"\nOutliers: {out.sum()}", transform=ax.transAxes, va="top", fontsize=7)
+                + f"\nOutliers: {out.sum()}", transform=ax.transAxes, va="top", fontsize=6.5,
+                bbox=dict(boxstyle="round,pad=0.35", fc="white", ec="0.6",
+                          lw=.6, alpha=.9))
+    # One color scale for all four panels, so the colorbar applies to each.
+    norm = LogNorm(1, max(h.get_array().max() for h in density))
+    for h in density:
+        h.set_norm(norm)
+    bar = fig.colorbar(density[-1], cax=fig.add_subplot(top[0, 4]))
+    bar.set_label("Count", fontsize=7)
+    bar.ax.tick_params(labelsize=7, pad=2)
 
     scatter = fig.add_subplot(grid[1, :])
     gain = fig.add_subplot(grid[2, :], sharex=scatter)
@@ -110,7 +128,7 @@ def main():
     scatter.tick_params(labelbottom=False)
     scatter.set_ylabel(r"$\sigma_{\rm NMAD}$", fontsize=10)
     scatter.legend(loc="upper center", bbox_to_anchor=(.5, .64), ncol=4,
-                   handlelength=1.4, columnspacing=1.4, frameon=False)
+                   fontsize=7, handlelength=1.4, columnspacing=1.2, frameon=False)
     gain.set_ylabel("Precision gain")
     gain.set_yticks([6, 8, 10, 12, 14], [f"{i}×" for i in (6, 8, 10, 12, 14)])
     labels = [r"$<2$", r"$2\leq\mathrm{S/N}<3$", r"$3\leq\mathrm{S/N}<6$", r"$\geq 6$"]

@@ -3,6 +3,19 @@
 Notable changes to `specsr-roman`. Versions follow [semantic
 versioning](https://semver.org/); until 1.0 the public API may still move.
 
+## [Unreleased]
+
+### Added
+
+- `tutorials/01_data_preparation.ipynb`: builds training pairs for one detector
+  from the raw simulation, and checks them against the released rows. Its
+  inputs are cut by `scripts/make_tutorial_raw_inputs.py`.
+
+### Changed
+
+- `tutorials/01_getting_started.ipynb` is now `02_super_resolution.ipynb`. It
+  runs each stage of the network on its own before calling `predict`.
+
 ## [0.6.3] — 2026-12-26
 
 - Fit the [O III] doublet and Hβ together at a shared velocity width and

@@ -1,8 +1,8 @@
 # Evaluation
 
-Every metric on this page is computed end to end, on real predictions, in the
-[getting-started notebook](../tutorials/01_getting_started.ipynb) — including
-the recoverability split below and what it looks like when a model behaves.
+The [super-resolution tutorial](../tutorials/02_super_resolution.ipynb) computes
+the redshift and line-recovery metrics on this page from real predictions,
+including the recoverability split below.
 
 ## The prediction cache
 

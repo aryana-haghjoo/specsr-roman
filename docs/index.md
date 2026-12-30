@@ -35,7 +35,8 @@ guides/audits-0.6.1
 :maxdepth: 1
 :caption: Tutorials
 
-tutorials/01_getting_started
+tutorials/01_data_preparation
+tutorials/02_super_resolution
 ```
 
 ```{toctree}

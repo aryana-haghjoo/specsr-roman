@@ -34,6 +34,9 @@ docs/_build/
 docs/tutorials/
 docs/jupyter_execute/
 
+# What the data-preparation tutorial downloads and writes.
+/tutorials/tutorial_data/
+
 # Data: too large for git. The built dataset is on the Hugging Face Hub, and
 # the raw simulation products come from IRSA/AWS -- see docs/guides/data.md.
 #

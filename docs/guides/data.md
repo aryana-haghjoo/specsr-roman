@@ -18,10 +18,10 @@ survey. The extraction before that selection, 144,077 spectra of 68,806
 galaxies with no magnitude cut, is in the same repo as
 `ou2024_h10307_deep_dataset.npz` (1.1 GB).
 
-### The tutorial subset
+### The tutorial files
 
 A 3.8 MB, 512-row sample sits in the same repo under `tutorial/`, for the
-[getting-started notebook](../tutorials/01_getting_started.ipynb) and for any
+[super-resolution tutorial](../tutorials/02_super_resolution.ipynb) and for any
 quick check that does not need 180 MB:
 
 ```python
@@ -35,6 +35,12 @@ and sampled uniformly within it — so out-of-sample metrics computed on it are
 honest, and the mix of recoverable and undetectable lines is the population's
 own rather than a flattering selection. Rebuild it with
 `python scripts/make_tutorial_dataset.py`.
+
+The [data-preparation tutorial](../tutorials/01_data_preparation.ipynb) starts
+earlier, from the raw simulation. Its inputs are in `tutorial/raw_inputs/`
+(15 MB): the catalogue rows and SEDs of one detector, cut from the 15 GB
+healpix files in their original layout, and the grism configuration. Rebuild
+them with `python scripts/make_tutorial_raw_inputs.py`.
 
 ## Schema
 
@@ -102,7 +108,9 @@ current wide filter R062. Always map by central wavelength, never by name.
 
 ## Building it yourself
 
-Requires the `extract` extra.
+Requires the `extract` extra. The
+[data-preparation tutorial](../tutorials/01_data_preparation.ipynb) goes through
+every step below on one detector, with figures.
 
 ```bash
 specsr-roman extract run --max-scas 60 --workers 4

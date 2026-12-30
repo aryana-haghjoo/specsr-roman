@@ -8,19 +8,25 @@ re-executing on every build.
 
 | Notebook | What it covers |
 |---|---|
-| [`01_getting_started.ipynb`](01_getting_started.ipynb) | Install → published checkpoints → one super-resolved spectrum → the redshift PDF → what photometry buys → line recovery split by recoverability. ~2 min on a CPU. |
+| [`01_data_preparation.ipynb`](01_data_preparation.ipynb) | From the simulation to training pairs, on one real detector: get the data → match galaxies to their SEDs → turn SEDs into observed spectra → disperse to 2D → extract to 1D → select and split. A few minutes on a CPU, 4 GB of memory. |
+| [`02_super_resolution.ipynb`](02_super_resolution.ipynb) | From a blurred spectrum to a sharp one: input → SR1 → P(z) → SR2, one stage at a time, then redshifts and line recovery on 512 test spectra and the limits of the output. ~2 min on a CPU. |
 
 ## Running them
 
 ```bash
-pip install "specsr-roman[hub]" jupyter
+pip install "specsr-roman[hub,extract]" jupyter   # [hub] is enough for the second
 jupyter lab tutorials/
 ```
 
-Every input is downloaded from the Hub on first use — a 512-row
+Neither needs the full dataset or a GPU. Every input is downloaded on first use.
+
+**Data preparation** takes one H158 image and its truth index from the public
+OpenUniverse2024 bucket (42 MB), and 15 MB of catalogues, SEDs and grism
+configuration from the Hub. It writes to `tutorial_data/` next to the notebook.
+
+**Super-resolution** takes a 512-row
 [tutorial subset](https://huggingface.co/datasets/aryana-haghjoo/romansr-data/blob/main/tutorial/ou2024_h10307_tutorial.npz)
 of the training data (3.8 MB) and the three published checkpoints (13 MB).
-Nothing here needs the full 180 MB dataset or a GPU.
 
 ## The tutorial dataset
 
@@ -40,12 +46,25 @@ python scripts/make_tutorial_dataset.py --push     # and uploads it
 
 The row selection is a seeded permutation, so it reproduces exactly.
 
+## The raw inputs of the data-preparation tutorial
+
+The catalogues and SEDs of one healpix are 15 GB. The notebook needs one
+detector, so `scripts/make_tutorial_raw_inputs.py` cuts out that part and keeps
+the original file names and layout. The notebook can then run the package's own
+extraction code on it. The cut also holds the released rows of that detector,
+which the notebook checks its result against.
+
+```bash
+python scripts/make_tutorial_raw_inputs.py            # needs the full healpix files
+python scripts/make_tutorial_raw_inputs.py --push
+```
+
 ## Re-running a notebook before committing it
 
 Outputs are part of the file, so refresh them deliberately:
 
 ```bash
-jupyter nbconvert --to notebook --execute --inplace tutorials/01_getting_started.ipynb
+jupyter nbconvert --to notebook --execute --inplace tutorials/02_super_resolution.ipynb
 ```
 
 Check the diff before committing. Numbers that move are either a real change in
